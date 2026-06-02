@@ -417,6 +417,21 @@ class MainUI(QtWidgets.QMainWindow, main_window_class):
                 interface = i[0]
             formatted_interfaces.append(interface)
 
+        preferred_channels = self._preferred_channels_for_address(self._connectivity_manager.get_address())
+        if preferred_channels is not None:
+            filtered = []
+            for interface in formatted_interfaces:
+                parts = interface.split('/')
+                if len(parts) >= 3:
+                    try:
+                        channel = int(parts[2])
+                    except ValueError:
+                        channel = None
+                    if channel in preferred_channels:
+                        filtered.append(interface)
+            if filtered:
+                formatted_interfaces = filtered
+
         if self._initial_scan:
             self._initial_scan = False
 
@@ -445,6 +460,25 @@ class MainUI(QtWidgets.QMainWindow, main_window_class):
 
         self.uiState = UIState.DISCONNECTED
         self._update_ui_state()
+
+    def _preferred_channels_for_address(self, address):
+        if address is None:
+            return None
+
+        default_prefix = 0xE7E7E7E7E7 & ~0xFF
+        if (address & ~0xFF) != default_prefix:
+            return None
+
+        drone_id = address & 0xFF
+        if 1 <= drone_id <= 10:
+            return [68]
+        if 11 <= drone_id <= 20:
+            return [78]
+        if 21 <= drone_id <= 30:
+            return [88]
+        if 31 <= drone_id <= 40:
+            return [98]
+        return None
 
     def _update_ui_state(self):
         if self.uiState == UIState.DISCONNECTED:

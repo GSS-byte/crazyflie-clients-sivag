@@ -264,6 +264,9 @@
              <height>0</height>
             </size>
            </property>
+           <property name="placeholderText">
+            <string>Enter decimal or 0x hex</string>
+           </property>
           </widget>
          </item>
          <item>
